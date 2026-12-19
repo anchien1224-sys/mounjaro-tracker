@@ -37,6 +37,8 @@ const dayDiff = (a, b) => Math.round((startOfDay(a) - startOfDay(b)) / DAY);
 const live = (arr) => arr.filter((r) => !r.deleted);
 const injections = () => live(store.data.injections).sort((a, b) => parseD(b.at) - parseD(a.at));
 const bodies = () => live(store.data.bodies).sort((a, b) => parseD(b.date) - parseD(a.date));
+const purchases = () => live(store.data.purchases || []).sort((a, b) => parseD(b.date) - parseD(a.date));
+const money = (v) => (v == null ? '—' : Math.round(v).toLocaleString('zh-TW'));
 const S = () => store.data.settings || {};
 
 function toast(msg) {
@@ -365,7 +367,70 @@ function renderInjections() {
       <div class="stat hl"><div class="k">目前劑量</div><div class="v">${I[0]?.dose ?? '—'}<small>mg</small></div></div>
       <div class="stat"><div class="k">累計</div><div class="v">${r1(total)}<small>mg</small></div></div>
     </div></div>
+    ${costCard(I)}
     ${I.length ? `<div class="list">${I.map(injItem).join('')}</div>` : `<div class="card empty"><div class="e">${icon('syringe', 64)}</div><p>還沒有施打紀錄</p></div>`}`;
+}
+
+/* ================= 費用 ================= */
+function costStats(I) {
+  const P = purchases();
+  const spent = P.reduce((a, p) => a + (p.amount || 0), 0);
+  const doses = P.reduce((a, p) => a + (p.doses || 0), 0);
+  // 剩餘針數只算第一次購買之後打的針，避免把開始記帳前打的也扣掉
+  const first = P.length ? Math.min(...P.map((p) => parseD(p.date).getTime())) : null;
+  const used = first == null ? 0 : I.filter((i) => startOfDay(parseD(i.at)) >= first).length;
+  return { P, spent, doses, avg: doses ? spent / doses : null, left: Math.max(0, doses - used) };
+}
+
+function costCard(I) {
+  const { P, spent, avg, left } = costStats(I);
+  return `<div class="card">
+    <div class="card-head"><div class="left"><h2>費用</h2></div>
+      <button class="btn ghost small" type="button" data-act="add-buy">＋ 購買紀錄</button></div>
+    ${P.length ? `<div class="stats">
+      <div class="stat"><div class="k">總花費</div><div class="v">${money(spent)}<small>元</small></div></div>
+      <div class="stat hl"><div class="k">平均每針</div><div class="v">${money(avg)}<small>元</small></div></div>
+      <div class="stat"><div class="k">剩餘</div><div class="v">${left}<small>針</small></div></div>
+    </div>
+    <div class="list" style="margin-top:10px">${P.map(buyItem).join('')}</div>` : `<p class="sub" style="margin:0">記下每次買藥的金額和針數，就能算出平均每針費用。</p>`}
+  </div>`;
+}
+
+function buyItem(p) {
+  const d = parseD(p.date);
+  const per = p.doses ? p.amount / p.doses : null;
+  return `<button type="button" class="item" data-edit-buy="${p.id}">
+    <div class="badge"><div><b>${p.doses ?? '—'}</b><small>針</small></div></div>
+    <div class="main">
+      <div class="t">${d.getFullYear()}/${md(d)}　${money(p.amount)} 元</div>
+      <div class="d">${[per != null && `每針 ${money(per)} 元`, p.notes].filter(Boolean).map(esc).join(' · ')}</div>
+    </div></button>`;
+}
+
+function buyForm(rec) {
+  const last = purchases()[0] || {};
+  const r = rec || { date: toDate(new Date()), doses: last.doses ?? 4 };
+  openSheet(
+    `<h3>${rec ? '編輯' : '新增'}購買紀錄</h3>
+    <div class="field"><label>購買日期</label><input class="input" type="date" name="date" value="${esc(r.date)}" required></div>
+    <div class="grid2">
+      <div class="field"><label>金額（元）*</label><input class="input" type="number" inputmode="numeric" step="1" min="0" name="amount" value="${r.amount ?? ''}" placeholder="${last.amount ?? ''}"></div>
+      <div class="field"><label>可打幾針 *</label><input class="input" type="number" inputmode="numeric" step="1" min="1" name="doses" value="${r.doses ?? ''}"></div>
+    </div>
+    <div class="field"><label>備註（地點、劑量等）</label><textarea class="input" name="notes">${esc(r.notes || '')}</textarea></div>
+    <div class="actions">
+      ${rec ? `<button class="btn danger" type="button" data-del-buy="${rec.id}">刪除</button>` : `<button class="btn ghost" value="cancel">取消</button>`}
+      <button class="btn" value="save">儲存</button>
+    </div>`,
+    (fd) => {
+      const amount = num(fd.get('amount'));
+      const doses = num(fd.get('doses'));
+      if (amount == null || amount < 0) return toast('請輸入金額'), false;
+      if (!doses || doses < 1) return toast('請輸入可打幾針'), false;
+      store.upsert('purchases', { id: rec?.id, date: fd.get('date'), amount, doses: Math.round(doses), notes: fd.get('notes').trim() || null });
+      toast('已儲存購買紀錄');
+    }
+  );
 }
 
 function injItem(i) {
@@ -670,11 +735,14 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.editInj) return injForm(store.data.injections.find((i) => i.id === t.dataset.editInj));
   if (t.dataset.editBody) return bodyForm(store.data.bodies.find((b) => b.id === t.dataset.editBody));
   if (t.dataset.delInj && confirm('確定刪除這筆施打紀錄？')) { store.remove('injections', t.dataset.delInj); sheet.close(); return toast('已刪除'); }
+  if (t.dataset.editBuy) return buyForm(store.data.purchases.find((p) => p.id === t.dataset.editBuy));
+  if (t.dataset.delBuy && confirm('確定刪除這筆購買紀錄？')) { store.remove('purchases', t.dataset.delBuy); sheet.close(); return toast('已刪除'); }
   if (t.dataset.delBody && confirm('確定刪除這筆體重紀錄？')) { store.remove('bodies', t.dataset.delBody); sheet.close(); return toast('已刪除'); }
 
   switch (t.dataset.act) {
     case 'add-inj': sheet.close(); return injForm();
     case 'add-body': sheet.close(); return bodyForm();
+    case 'add-buy': sheet.close(); return buyForm();
     case 'signin': return cloud.signIn().catch((err) => toast('登入失敗：' + err.message));
     case 'signout': if (confirm('登出後，這台裝置上的資料仍會保留。確定登出？')) await cloud.signOut(); return;
     case 'push': cloud.pushNow(); return toast('備份中…');

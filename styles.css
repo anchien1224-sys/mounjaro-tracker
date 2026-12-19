@@ -222,6 +222,7 @@ input.input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .btn.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
 .btn.danger { background: rgba(248, 113, 113, .12); color: var(--red); }
 .btn:disabled { opacity: .5; }
+.btn.small { width: auto; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
 .actions { display: flex; gap: 10px; margin-top: 8px; }
 .actions .btn { flex: 1; }
 .btn-row { display: flex; flex-direction: column; gap: 8px; }

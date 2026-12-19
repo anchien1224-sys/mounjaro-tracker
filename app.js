@@ -9,6 +9,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const DAY = 86400000;
 const DOSES = [2.5, 5, 7.5, 10, 12.5, 15];
 const SITES = ['肚臍上', '肚臍下', '肚臍左', '肚臍右', '左大腿', '右大腿', '左上臂', '右上臂'];
+const OTHER = '其他';
 const EFFECTS = ['噁心', '嘔吐', '腹瀉', '便秘', '胃脹氣', '胃食道逆流', '打嗝', '疲倦', '頭痛', '頭暈', '失眠', '掉髮', '注射處紅腫', '沒有不適'];
 const WEEK = '日一二三四五六';
 const C = { violet: '#a78bfa', pink: '#f472b6', green: '#34d399', amber: '#fbbf24' };
@@ -553,12 +554,14 @@ function injForm(rec) {
   const I = injections();
   const r = rec || { at: toDT(new Date()), dose: I[0]?.dose ?? 2.5, site: nextSite(I), effects: [] };
   const custom = !DOSES.includes(r.dose);
+  const otherSite = r.site && !SITES.includes(r.site) ? r.site : '';
   openSheet(
     `<h3>${rec ? '編輯' : '新增'}施打紀錄</h3>
     <div class="field"><label>施打時間</label><input class="input" type="datetime-local" name="at" value="${esc(r.at)}" required></div>
     <div class="field"><span class="lbl">劑量 (mg)</span>${chipsHTML('dose', DOSES.map(String), custom ? '' : String(r.dose))}
       <input class="input" style="margin-top:8px" type="number" step="0.1" inputmode="decimal" name="doseCustom" placeholder="其他劑量" value="${custom ? r.dose : ''}"></div>
-    <div class="field"><span class="lbl">施打部位</span>${chipsHTML('site', SITES, r.site)}</div>
+    <div class="field"><span class="lbl">施打部位</span>${chipsHTML('site', [...SITES, OTHER], otherSite ? OTHER : r.site)}
+      <input class="input" style="margin-top:8px" name="siteOther" placeholder="自己填施打部位" value="${esc(otherSite)}" autocomplete="off" ${otherSite ? '' : 'hidden'}></div>
     <div class="field"><label>批號（選填）</label><input class="input" name="batch" value="${esc(r.batch || '')}" autocomplete="off"></div>
     <div class="field"><span class="lbl">副作用 / 感受</span>${chipsHTML('effects', EFFECTS, r.effects || [], false)}</div>
     <div class="field"><span class="lbl">食慾（1 很低 → 5 很好）</span>${scaleHTML('appetite', r.appetite)}</div>
@@ -572,12 +575,13 @@ function injForm(rec) {
     (fd) => {
       const dose = num(fd.get('doseCustom')) ?? num(picked('dose')[0]);
       if (!dose) return toast('請選擇劑量'), false;
+      if (picked('site')[0] === OTHER && !fd.get('siteOther').trim()) return toast('請填寫施打部位'), false;
       const one = (g) => num(picked(g)[0]);
       store.upsert('injections', {
         id: rec?.id,
         at: fd.get('at'),
         dose,
-        site: picked('site')[0] || null,
+        site: (picked('site')[0] === OTHER ? fd.get('siteOther').trim() : picked('site')[0]) || null,
         batch: fd.get('batch').trim() || null,
         effects: picked('effects'),
         appetite: one('appetite'),
@@ -647,6 +651,11 @@ document.addEventListener('click', async (e) => {
       $$(`[data-group="${t.dataset.group}"]`, form).forEach((c) => c.classList.remove('on'));
       t.classList.toggle('on', !was);
       if (t.dataset.group === 'dose') $('[name=doseCustom]', form).value = '';
+      if (t.dataset.group === 'site') {
+        const box = $('[name=siteOther]', form);
+        box.hidden = !(t.dataset.v === OTHER && t.classList.contains('on'));
+        if (!box.hidden) box.focus();
+      }
     } else {
       t.classList.toggle('on');
     }

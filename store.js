@@ -6,7 +6,7 @@ export const uid = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 function blank() {
-  return { injections: [], bodies: [], purchases: [], settings: { updatedAt: 0 } };
+  return { injections: [], bodies: [], settings: { updatedAt: 0 } };
 }
 
 function load() {
@@ -52,7 +52,7 @@ export const store = {
 
   removeAll() {
     const now = Date.now();
-    for (const k of ['injections', 'bodies', 'purchases']) {
+    for (const k of ['injections', 'bodies']) {
       this.data[k] = this.data[k].map((r) => ({ id: r.id, deleted: true, updatedAt: now }));
     }
     this.commit();
@@ -85,7 +85,6 @@ export function merge(a, b) {
   return {
     injections: m('injections'),
     bodies: m('bodies'),
-    purchases: m('purchases'),
     settings: (sb.updatedAt || 0) > (sa.updatedAt || 0) ? sb : sa,
   };
 }

@@ -687,16 +687,48 @@ $('#fab').addEventListener('click', () => {
   else chooseAdd();
 });
 
-sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+// 只有「按下與放開都在抽屜外的暗色背景」才關閉。
+// 日期／時間選擇器是系統原生視窗，點它時瀏覽器可能把 click 算在 dialog 上，不能只看 e.target。
+let downOnBackdrop = false;
+const outsideSheet = (e) => {
+  const r = sheet.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+sheet.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === sheet && outsideSheet(e); });
+sheet.addEventListener('click', (e) => {
+  const close = downOnBackdrop && e.target === sheet && outsideSheet(e);
+  downOnBackdrop = false;
+  if (close) sheet.close();
+});
 
-let rz;
-window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+// 輸入框（尤其是日期選擇器）開著時重畫畫面，會把輸入框換掉、選擇器就被關掉，所以等離開輸入框再重畫。
+let waitingBlur = false;
+function safeRender() {
+  const a = document.activeElement;
+  if (a && a.matches('input, select, textarea') && a.closest('.view')) {
+    if (!waitingBlur) {
+      waitingBlur = true;
+      a.addEventListener('blur', () => { waitingBlur = false; setTimeout(safeRender, 0); }, { once: true });
+    }
+    return;
+  }
+  render();
+}
+
+// 手機開啟鍵盤或選擇器時只會改變高度，寬度沒變就不用重畫
+let rz, lastW = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === lastW) return;
+  lastW = window.innerWidth;
+  clearTimeout(rz);
+  rz = setTimeout(safeRender, 150);
+});
 
 $$('[data-icon]').forEach((s) => (s.innerHTML = icon(s.dataset.icon, 30)));
 $('#fab').innerHTML = icon('plus', 30);
 
-store.subscribe(() => render());
-cloud.on(() => render());
+store.subscribe(() => safeRender());
+cloud.on(() => safeRender());
 
 render();
 initCloud();

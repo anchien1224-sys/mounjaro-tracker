@@ -8,7 +8,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const DAY = 86400000;
 const DOSES = [2.5, 5, 7.5, 10, 12.5, 15];
-const SITES = ['左腹', '右腹', '左大腿', '右大腿', '左上臂', '右上臂'];
+const SITES = ['肚臍上', '肚臍下', '肚臍左', '肚臍右', '左大腿', '右大腿', '左上臂', '右上臂'];
 const EFFECTS = ['噁心', '嘔吐', '腹瀉', '便秘', '胃脹氣', '胃食道逆流', '打嗝', '疲倦', '頭痛', '頭暈', '失眠', '掉髮', '注射處紅腫', '沒有不適'];
 const WEEK = '日一二三四五六';
 const C = { violet: '#a78bfa', pink: '#f472b6', green: '#34d399', amber: '#fbbf24' };

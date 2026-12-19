@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="猛健樂紀錄" />
+  <title>猛健樂紀錄</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="28" height="28" />
+      <span>猛健樂紀錄</span>
+    </div>
+    <button id="syncPill" class="pill" type="button" data-go="settings">本機</button>
+  </header>
+
+  <main id="app">
+    <section id="view-dashboard" class="view active" aria-label="總覽"></section>
+    <section id="view-injections" class="view" aria-label="施打紀錄"></section>
+    <section id="view-body" class="view" aria-label="體重體態"></section>
+    <section id="view-settings" class="view" aria-label="設定"></section>
+  </main>
+
+  <button id="fab" class="fab" type="button" aria-label="新增紀錄">＋</button>
+
+  <nav class="tabbar">
+    <button type="button" data-go="dashboard" class="active"><span>📊</span>總覽</button>
+    <button type="button" data-go="injections"><span>💉</span>施打</button>
+    <button type="button" data-go="body"><span>⚖️</span>體重</button>
+    <button type="button" data-go="settings"><span>⚙️</span>設定</button>
+  </nav>
+
+  <dialog id="sheet" class="sheet"><form method="dialog" id="sheetForm"></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

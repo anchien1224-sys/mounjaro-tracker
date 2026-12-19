@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個帳號只能讀寫自己的那一份資料
+    // 若只想讓「自己的 Google 帳號」能用，可再加上：
+    //   && request.auth.token.email == "你的Gmail@gmail.com"
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -32,11 +32,19 @@
   <button id="fab" class="fab" type="button" aria-label="新增紀錄">＋</button>
 
   <nav class="tabbar">
-    <button type="button" data-go="dashboard" class="active"><span>📊</span>總覽</button>
-    <button type="button" data-go="injections"><span>💉</span>施打</button>
-    <button type="button" data-go="body"><span>⚖️</span>體重</button>
-    <button type="button" data-go="settings"><span>⚙️</span>設定</button>
+    <button type="button" data-go="dashboard" class="active"><span data-icon="chart"></span>總覽</button>
+    <button type="button" data-go="injections"><span data-icon="syringe"></span>施打</button>
+    <button type="button" data-go="body"><span data-icon="scale"></span>體重</button>
+    <button type="button" data-go="settings"><span data-icon="gear"></span>設定</button>
   </nav>
+
+  <!-- 手繪抖動線條濾鏡 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
 
   <dialog id="sheet" class="sheet"><form method="dialog" id="sheetForm"></form></dialog>
   <div id="toast" class="toast" role="status"></div>

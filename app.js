@@ -1,6 +1,7 @@
 import { store, merge } from './store.js';
 import { cloud, initCloud } from './sync.js';
 import { drawChart } from './charts.js';
+import { icon } from './icons.js';
 
 /* ================= 常數與工具 ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -121,7 +122,7 @@ function renderDashboard() {
     el.innerHTML = `
       <h1 class="title">歡迎，<br><span class="grad">開始記錄你的猛健樂旅程</span></h1>
       <div class="card empty">
-        <div class="e">💉</div>
+        <div class="e">${icon('syringe', 64)}</div>
         <p>還沒有任何紀錄。<br>先到「設定」填寫身高與目標體重，<br>再按右下角 ＋ 新增第一筆。</p>
         <div class="btn-row" style="max-width:260px;margin:0 auto">
           <button class="btn" type="button" data-act="add-inj">新增施打紀錄</button>
@@ -142,7 +143,7 @@ function renderDashboard() {
     ${doseCard(I, now)}
     <div class="card">
       <div class="card-head">
-        <div class="left"><div class="icon">📈</div><h2>趨勢</h2></div>
+        <div class="left"><div class="icon">${icon('chart')}</div><h2>趨勢</h2></div>
         <div class="seg" data-seg="trend">
           <button type="button" data-v="dose" class="${ui.trend === 'dose' ? 'on' : ''}">劑量×體重</button>
           <button type="button" data-v="fat" class="${ui.trend === 'fat' ? 'on' : ''}">體重×體脂</button>
@@ -207,7 +208,7 @@ function goalCard(B, now) {
   return `
     <div class="card">
       <div class="card-head">
-        <div class="left"><div class="icon">🎯</div><h2>體重目標</h2></div>
+        <div class="left"><div class="icon">${icon('target')}</div><h2>體重目標</h2></div>
         ${b ? `<span class="tag">BMI ${r1(b)}</span>` : ''}
       </div>
       <div class="stats">
@@ -226,7 +227,7 @@ function goalCard(B, now) {
 
 function doseCard(I, now) {
   if (!I.length) {
-    return `<div class="card"><div class="card-head"><div class="left"><div class="icon">💉</div><h2>本週施打</h2></div></div>
+    return `<div class="card"><div class="card-head"><div class="left"><div class="icon">${icon('syringe')}</div><h2>本週施打</h2></div></div>
       <p class="sub">尚無施打紀錄。</p><button class="btn" type="button" data-act="add-inj">新增施打</button></div>`;
   }
   const last = I[0];
@@ -243,7 +244,7 @@ function doseCard(I, now) {
   return `
     <div class="card">
       <div class="card-head">
-        <div class="left"><div class="icon">💉</div><h2>本週施打</h2></div>${tag}
+        <div class="left"><div class="icon">${icon('syringe')}</div><h2>本週施打</h2></div>${tag}
       </div>
       <div class="row-between">
         <div><div class="big">${last.dose}<small>mg</small></div>
@@ -295,7 +296,7 @@ function levelCard(I, now) {
   return `
     <div class="card">
       <div class="card-head">
-        <div class="left"><div class="icon">🧪</div><h2>估計體內藥量</h2></div>
+        <div class="left"><div class="icon">${icon('flask')}</div><h2>估計體內藥量</h2></div>
         <span class="tag">估算</span>
       </div>
       <div class="row-between">
@@ -327,7 +328,7 @@ function compCard(B) {
   const lw = B.find((b) => b.waist != null && b.hip != null);
   if (lw) cells.push(`<div class="stat"><div class="k">腰臀比</div><div class="v" style="font-size:18px">${(lw.waist / lw.hip).toFixed(2)}</div></div>`);
   if (!cells.length) return '';
-  return `<div class="card"><div class="card-head"><div class="left"><div class="icon">🫀</div><h2>身體組成</h2></div><span class="sub">與第一筆比較</span></div>
+  return `<div class="card"><div class="card-head"><div class="left"><div class="icon">${icon('heart')}</div><h2>身體組成</h2></div><span class="sub">與第一筆比較</span></div>
     <div class="stats">${cells.join('')}</div></div>`;
 }
 
@@ -341,7 +342,7 @@ function effectsCard(I, now) {
     const v = recent.slice(0, 4).map((i) => i[k]).filter((x) => x != null);
     return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '—';
   };
-  return `<div class="card"><div class="card-head"><div class="left"><div class="icon">🩺</div><h2>近況</h2></div><span class="sub">近 60 天</span></div>
+  return `<div class="card"><div class="card-head"><div class="left"><div class="icon">${icon('cloud')}</div><h2>近況</h2></div><span class="sub">近 60 天</span></div>
     <div class="stats">
       <div class="stat"><div class="k">食慾</div><div class="v" style="font-size:18px">${avg('appetite')}<small>/5</small></div></div>
       <div class="stat"><div class="k">精神</div><div class="v" style="font-size:18px">${avg('energy')}<small>/5</small></div></div>
@@ -363,7 +364,7 @@ function renderInjections() {
       <div class="stat hl"><div class="k">目前劑量</div><div class="v">${I[0]?.dose ?? '—'}<small>mg</small></div></div>
       <div class="stat"><div class="k">累計</div><div class="v">${r1(total)}<small>mg</small></div></div>
     </div></div>
-    ${I.length ? `<div class="list">${I.map(injItem).join('')}</div>` : `<div class="card empty"><div class="e">💉</div><p>還沒有施打紀錄</p></div>`}`;
+    ${I.length ? `<div class="list">${I.map(injItem).join('')}</div>` : `<div class="card empty"><div class="e">${icon('syringe', 64)}</div><p>還沒有施打紀錄</p></div>`}`;
 }
 
 function injItem(i) {
@@ -386,7 +387,7 @@ function renderBody() {
   el.innerHTML = `
     <h1 class="title">體重<span class="grad">與體態</span></h1>
     ${W.length >= 2 ? `<div class="card"><div class="chart" id="bodyChart"></div><div class="legend"><span><i style="background:${C.pink}"></i>體重 kg</span></div></div>` : ''}
-    ${B.length ? `<div class="list">${B.map((b, k) => bodyItem(b, B.slice(k + 1).find((x) => x.weight != null))).join('')}</div>` : `<div class="card empty"><div class="e">⚖️</div><p>還沒有體重紀錄</p></div>`}`;
+    ${B.length ? `<div class="list">${B.map((b, k) => bodyItem(b, B.slice(k + 1).find((x) => x.weight != null))).join('')}</div>` : `<div class="card empty"><div class="e">${icon('scale', 64)}</div><p>還沒有體重紀錄</p></div>`}`;
   if (W.length >= 2) {
     const pts = W.map((b) => [parseD(b.date).getTime(), b.weight]).reverse();
     drawChart($('#bodyChart'), { xMin: pts[0][0], xMax: pts.at(-1)[0], height: 160, series: [{ type: 'area', axis: 'l', color: C.pink, points: pts }] });
@@ -541,8 +542,8 @@ const picked = (group) => $$(`.chip.on[data-group="${group}"]`, form).map((c) =>
 function chooseAdd() {
   openSheet(
     `<h3>新增紀錄</h3><div class="btn-row">
-      <button class="btn" type="button" data-act="add-inj">💉　施打紀錄</button>
-      <button class="btn ghost" type="button" data-act="add-body">⚖️　體重 / 體態紀錄</button>
+      <button class="btn" type="button" data-act="add-inj">${icon('syringe', 24)}施打紀錄</button>
+      <button class="btn ghost" type="button" data-act="add-body">${icon('scale', 24)}體重 / 體態紀錄</button>
     </div>`,
     () => {}
   );
@@ -690,6 +691,9 @@ sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); 
 
 let rz;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+
+$$('[data-icon]').forEach((s) => (s.innerHTML = icon(s.dataset.icon, 30)));
+$('#fab').innerHTML = icon('plus', 30);
 
 store.subscribe(() => render());
 cloud.on(() => render());

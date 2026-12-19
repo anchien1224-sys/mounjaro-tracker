@@ -1,15 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#ec4899"/>
-    </linearGradient>
+    <radialGradient id="bg" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#2a1f3d"/>
+      <stop offset="1" stop-color="#0f0b16"/>
+    </radialGradient>
+    <filter id="w" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#0a0a0b"/>
-  <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#g)" opacity=".16"/>
-  <g transform="rotate(-45 256 256)" fill="none" stroke="url(#g)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="196" y="150" width="120" height="220" rx="28"/>
-    <path d="M256 370v70M226 110h60M256 110v40"/>
-    <path d="M196 230h50M196 290h50"/>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g filter="url(#w)" stroke="#fff4ea" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-38 256 262)">
+      <path d="M256 146 L257 82 M202 76 C230 70 284 71 312 78" fill="none"/>
+      <path d="M256 404 L257 470" fill="none"/>
+      <path d="M182 152 C179 136 333 133 330 150 L333 382 C332 404 184 403 181 384 Z" fill="#ffb3c7"/>
+      <path d="M185 328 C222 323 290 331 330 326" fill="none" stroke-width="12" opacity=".8"/>
+      <g stroke="none" fill="#3b2546">
+        <circle cx="226" cy="226" r="15"/><circle cx="286" cy="226" r="15"/>
+      </g>
+      <path d="M238 252 Q256 272 274 252" fill="none" stroke="#3b2546" stroke-width="11"/>
+      <g stroke="none" fill="#fb7185" opacity=".65">
+        <ellipse cx="203" cy="250" rx="17" ry="11"/><ellipse cx="309" cy="250" rx="17" ry="11"/>
+      </g>
+    </g>
+    <path d="M410 70 Q414 104 448 108 Q414 112 410 146 Q406 112 372 108 Q406 104 410 70Z" fill="#fde68a" stroke-width="12"/>
+    <path d="M110 370 Q113 392 134 395 Q113 398 110 420 Q107 398 86 395 Q107 392 110 370Z" fill="#c4b5fd" stroke-width="10"/>
   </g>
 </svg>

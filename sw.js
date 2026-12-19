@@ -1,6 +1,6 @@
 // 離線快取：同網域檔案採「網路優先、失敗用快取」，更新後自動生效
-const CACHE = 'tirzlog-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'sync.js', 'charts.js', 'firebase-config.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'tirzlog-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'store.js', 'sync.js', 'charts.js', 'icons.js', 'firebase-config.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -144,6 +144,7 @@ function renderDashboard() {
     <h1 class="title">${greeting()}，<br>${head}</h1>
     ${goalCard(B, now)}
     ${doseCard(I, now)}
+    ${costMini(I)}
     <div class="card">
       <div class="card-head">
         <div class="left"><div class="icon">${icon('chart')}</div><h2>趨勢</h2></div>
@@ -393,6 +394,20 @@ function costCard(I) {
       <div class="stat"><div class="k">剩餘</div><div class="v">${left}<small>針</small></div></div>
     </div>
     <div class="list" style="margin-top:10px">${P.map(buyItem).join('')}</div>` : `<p class="sub" style="margin:0">記下每次買藥的金額和針數，就能算出平均每針費用。</p>`}
+  </div>`;
+}
+
+// 總覽頁的費用摘要：有購買紀錄才顯示
+function costMini(I) {
+  const { P, spent, avg, left } = costStats(I);
+  if (!P.length) return '';
+  return `<div class="card">
+    <div class="card-head"><div class="left"><h2>費用</h2></div>
+      <button class="btn ghost small" type="button" data-go="injections">明細</button></div>
+    <div class="row-between">
+      <div><div class="sub">平均每針</div><div class="big">${money(avg)}<small>元</small></div></div>
+      <div style="text-align:right"><div class="sub">總花費 ${money(spent)} 元</div><div class="sub">剩餘 ${left} 針</div></div>
+    </div>
   </div>`;
 }
 

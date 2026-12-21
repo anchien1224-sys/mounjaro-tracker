@@ -586,6 +586,7 @@ async function importFile(e) {
 /* ================= 表單（底部抽屜） ================= */
 const sheet = $('#sheet');
 const form = $('#sheetForm');
+let pickerOpen = false, pickerClosedAt = 0;
 
 function openSheet(html, onSubmit) {
   form.innerHTML = `<div class="grab"></div>${html}`;
@@ -594,6 +595,7 @@ function openSheet(html, onSubmit) {
     if (e.submitter?.value === 'cancel') return sheet.close();
     if (onSubmit(new FormData(form)) !== false) sheet.close();
   };
+  pickerOpen = false;
   sheet.showModal();
 }
 
@@ -610,6 +612,7 @@ function chooseAdd() {
     `<h3>新增紀錄</h3><div class="btn-row">
       <button class="btn" type="button" data-act="add-inj">${icon('syringe', 24)}施打紀錄</button>
       <button class="btn ghost" type="button" data-act="add-body">${icon('scale', 24)}體重 / 體態紀錄</button>
+      <button class="btn ghost" value="cancel">取消</button>
     </div>`,
     () => {}
   );
@@ -764,18 +767,23 @@ $('#fab').addEventListener('click', () => {
   else chooseAdd();
 });
 
-// 只有「按下與放開都在抽屜外的暗色背景」才關閉。
-// 日期／時間選擇器是系統原生視窗，點它時瀏覽器可能把 click 算在 dialog 上，不能只看 e.target。
-let downOnBackdrop = false;
+// 點抽屜外的暗色背景就關閉。
+// 但日期／時間選擇器是系統原生視窗，點它時瀏覽器可能把 click 算在 dialog 上，
+// 所以點了日期欄位之後（選擇器可能開著）或剛選完的一小段時間內，背景的點擊最多只忽略一次。
+const isPicker = (el) => el.matches?.('input[type="date"], input[type="datetime-local"], input[type="time"]');
+form.addEventListener('click', (e) => { if (isPicker(e.target)) pickerOpen = true; });
+const pickerDone = (e) => { if (isPicker(e.target)) { pickerOpen = false; pickerClosedAt = Date.now(); } };
+form.addEventListener('change', pickerDone);
+form.addEventListener('focusout', pickerDone);
 const outsideSheet = (e) => {
   const r = sheet.getBoundingClientRect();
   return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
 };
-sheet.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === sheet && outsideSheet(e); });
 sheet.addEventListener('click', (e) => {
-  const close = downOnBackdrop && e.target === sheet && outsideSheet(e);
-  downOnBackdrop = false;
-  if (close) sheet.close();
+  if (e.target !== sheet || !outsideSheet(e)) return;
+  if (pickerOpen) { pickerOpen = false; return; }
+  if (Date.now() - pickerClosedAt < 700) return;
+  sheet.close();
 });
 
 // 輸入框（尤其是日期選擇器）開著時重畫畫面，會把輸入框換掉、選擇器就被關掉，所以等離開輸入框再重畫。

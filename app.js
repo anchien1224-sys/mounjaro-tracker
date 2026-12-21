@@ -612,7 +612,6 @@ function chooseAdd() {
     `<h3>新增紀錄</h3><div class="btn-row">
       <button class="btn" type="button" data-act="add-inj">${icon('syringe', 24)}施打紀錄</button>
       <button class="btn ghost" type="button" data-act="add-body">${icon('scale', 24)}體重 / 體態紀錄</button>
-      <button class="btn ghost" value="cancel">取消</button>
     </div>`,
     () => {}
   );
